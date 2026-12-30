@@ -8,8 +8,13 @@
   ],
   "schedule": ["before 9am on monday"],
   "minimumReleaseAge": "1 day",
-  "automerge": true,
+  "assignees": ["artkrsk"],
   "packageRules": [
+    {
+      "description": "Major updates wait for the owner: green CI does not prove a new major works (fallow 4 broke its own config and every check stayed green). Listing what may merge, instead of excluding majors, also holds back package replacements",
+      "matchUpdateTypes": ["minor", "patch", "pin", "pinDigest", "digest"],
+      "automerge": true
+    },
     {
       "matchDepTypes": ["dependencies", "require"],
       "minimumReleaseAge": "14 days"
@@ -25,8 +30,14 @@
       "pinDigests": false
     },
     {
-      "description": "Every repo declaring phpunit/phpunit is on ^9.6 against wp-phpunit ~7.x and yoast/phpunit-polyfills ^4.0, which still call PHPUnit\\Util\\Test::parseTestMethodAnnotations(), removed in PHPUnit 11 — plus a MockObject method()/expects() signature break. horizontal-scroll-for-elementor#24 is the proof (52 failing integration tests). Cap below v11 fleet-wide until a coordinated bump (wp-phpunit + phpunit-polyfills + call-site fixes) ships as separate work.",
+      "description": "PHPUnit 9 is the ceiling: yoast/phpunit-polyfills 4 allows 9, 11 and 12 but not 10, so 10 cannot be installed next to it, and 11 removed PHPUnit\\Util\\Test::parseTestMethodAnnotations(), which wp-phpunit still calls (52 failing tests in horizontal-scroll-for-elementor#24). Raise it together with wp-phpunit and the polyfills",
       "matchPackageNames": ["phpunit/phpunit"],
+      "allowedVersions": "<10"
+    },
+    {
+      "description": "A repo already on PHPUnit 10 (fluid-design-system-for-elementor, with polyfills 2) keeps getting 10.x releases: under the cap above it would get none, security fixes included",
+      "matchPackageNames": ["phpunit/phpunit"],
+      "matchCurrentVersion": "/^\\D*10\\./",
       "allowedVersions": "<11"
     }
   ]
